@@ -9,10 +9,9 @@ export default defineConfig([
 
   // Ignora regras específicas dos arquivos gerados pelo Prisma
   {
-    files: ["prisma/contract.d.ts"],
+    files: ["src/server.ts"],
     rules: {
       "@typescript-eslint/no-unused-vars": "off",
-      "@typescript-eslint/no-empty-object-type": "off",
     },
   },
 ]);

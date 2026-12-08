@@ -7,7 +7,7 @@ const prisma = new PrismaClient();
 
 app.use(express.json());
 
-app.get("/movies", async (_, res) => {
+app.get("/movies", async (req, res) => {
    const movies = await prisma.movie.findMany({
       orderBy: {
          title: "asc",
@@ -44,7 +44,7 @@ app.post("/movies", async (req, res) => {
             release_date: new Date(release_date),
          },
       });
-   } catch {
+   } catch (error) {
       return res.status(500).send({ message: "Falha ao cadastrar um filme" });
    }
 
@@ -54,7 +54,36 @@ app.post("/movies", async (req, res) => {
 app.put("/movies/:id", async (req, res) => {
    const id = Number(req.params.id);
 
-   try{
+   try {
+      const movie = await prisma.movie.findUnique({
+         where: {
+            id,
+         },
+      });
+
+      if (!movie) {
+         return res.status(404).send({ message: "Filme não encontrado" });
+      }
+
+      const data = { ...req.body };
+      data.release_date = data.release_date ? new Date(data.release_date) : undefined;
+
+      await prisma.movie.update({
+         where: {
+            id,
+         },
+         data,
+      });
+   } catch (error) {
+      return res.status(500).send({ message: "Falha ao atualizar o registro do filme" });
+   }
+   res.status(200).send();
+});
+
+app.delete("/movies/:id", async (req, res) => {
+   const id = Number(req.params.id);
+
+   try {
    const movie = await prisma.movie.findUnique({
       where: {
          id,
@@ -65,18 +94,15 @@ app.put("/movies/:id", async (req, res) => {
       return res.status(404).send({ message: "Filme não encontrado" });
    }
 
-   const data = { ...req.body };
-   data.release_date = data.release_date ? new Date(data.release_date) : undefined;
-
-   await prisma.movie.update({
+   await prisma.movie.delete({
       where: {
          id,
       },
-      data,
    });
-} catch {
-   return res.status(500).send({ message: "Falha ao atualizar o registro do filme" });
-}
+   } catch (error) {
+      return res.status(500).send({ message: "Não foi possível remover o filme" });
+   }
+
    res.status(200).send();
 });
 
