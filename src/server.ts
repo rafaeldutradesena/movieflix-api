@@ -84,26 +84,48 @@ app.delete("/movies/:id", async (req, res) => {
    const id = Number(req.params.id);
 
    try {
-   const movie = await prisma.movie.findUnique({
-      where: {
-         id,
-      },
-   });
+      const movie = await prisma.movie.findUnique({
+         where: {
+            id,
+         },
+      });
 
-   if (!movie) {
-      return res.status(404).send({ message: "Filme não encontrado" });
-   }
+      if (!movie) {
+         return res.status(404).send({ message: "Filme não encontrado" });
+      }
 
-   await prisma.movie.delete({
-      where: {
-         id,
-      },
-   });
+      await prisma.movie.delete({
+         where: {
+            id,
+         },
+      });
    } catch (error) {
       return res.status(500).send({ message: "Não foi possível remover o filme" });
    }
 
    res.status(200).send();
+});
+
+app.get("/movies/:genreName", async (req, res) => {
+   try {
+      const moviesFilteredByGenreName = await prisma.movie.findMany({
+         include: {
+            genres: true,
+            languages: true,
+         },
+         where: {
+            genres: {
+               name: {
+                  equals: req.params.genreName,
+                  mode: "insensitive",
+               },
+            },
+         },
+      });
+      res.status(200).send(moviesFilteredByGenreName);
+   } catch (error) {
+      res.status(500).send({ message: "Falha ao filtrar filmes por gênero" });
+   }
 });
 
 app.listen(port, () => {
